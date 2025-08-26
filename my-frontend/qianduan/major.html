@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>灵枢问答</title>
+
+  <!--长辈版-->
+  <link rel="stylesheet" href="elderlyMode.css">
+  <script src="elderlyMode.js"></script>
+
+  <!-- 外部资源引入 -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#6B7280'
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '4px',
+            DEFAULT: '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            '2xl': '24px',
+            '3xl': '32px',
+            'full': '9999px',
+            'button': '8px'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 新增样式确保聊天区域居中且用户消息居右 */
+    .chat-container {
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    .user-message {
+      justify-content: flex-end;
+    }
+    
+    .ai-message {
+      justify-content: flex-start;
+    }
+    
+    /* 确保历史记录切换时主内容区域平滑过渡 */
+    .main-content {
+      transition: all 0.3s ease-in-out;
+    }
+
+    /* 语音波动圈样式 */
+    @keyframes ping {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+    .animate-ping {
+      animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .animation-delay-300 {
+      animation-delay: 300ms;
+    }
+    .animation-delay-600 {
+      animation-delay: 600ms;
+    }
+    .voice-circle {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border-style: solid;
+    }
+
+    /* 语音识别结果样式 */
+    .voice-result {
+      position: absolute;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      max-width: 80%;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+  <div class="flex h-screen overflow-hidden">
+    <!-- 最左侧功能栏 -->
+    <div class="w-20 bg-white border-r border-gray-200 flex flex-col z-10">
+      <div class="flex flex-col items-center gap-4 py-6 flex-1">
+        <!-- Logo -->
+        <div class="w-[4.8rem] h-[4.8rem] mb-2">
+          <img src="https://static.readdy.ai/image/f101521a532d07b220895d5bc2100863/4c05adbf2b194de3e81c18dd729979ce.png"
+               alt="logo" class="w-full h-full object-contain">
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center cursor-pointer">
+          <i class="ri-message-3-line text-white text-xl"></i>
+        </div>
+        <a href="3D_model.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+          <i class="ri-body-scan-line text-gray-600 text-xl"></i>
+        </a>
+        <a href="medical.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+          <i class="ri-book-2-line text-gray-600 text-xl"></i>
+        </a>
+        <a href="health.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+          <i class="ri-restaurant-2-line text-gray-600 text-xl"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- 右侧主体区域 -->
+    <div class="flex-1 flex overflow-hidden relative">
+      <!-- 主内容区域 -->
+      <div class="flex-1 flex flex-col overflow-hidden main-content" id="mainContent">
+        <!-- 顶部标题栏 -->
+        <div class="bg-white border-b border-gray-200 px-6 py-4 flex items-center">
+          <!-- 展开/收起箭头按钮 -->
+          <button id="toggleHistoryBtn"
+                  class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors mr-2">
+            <i class="ri-arrow-left-s-line text-lg" id="toggleIcon"></i>
+          </button>
+          <!-- 页面标题 -->
+          <h1 class="text-lg font-semibold text-gray-900">灵枢问答</h1>
+          <!-- 右侧“普通版”按钮和用户头像 -->
+          <div class="flex items-center gap-3 ml-auto">
+            <button class="px-3 py-1.5 text-sm text-gray-600 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors whitespace-nowrap">
+              普通版
+            </button>
+            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <i class="ri-user-line text-white text-sm"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 对话内容区域 -->
+        <div class="flex-1 overflow-y-auto p-6">
+          <div class="chat-container space-y-6" id="chatContent">
+            <!-- AI 初始回复 -->
+            <div class="flex items-start gap-4 ai-message">
+              <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                <i class="ri-robot-line text-white"></i>
+              </div>
+              <div class="flex-1 max-w-lg">
+                <div class="bg-white rounded-2xl rounded-tl-md p-4 shadow-sm border border-gray-100">
+                  <p class="text-gray-800 leading-relaxed">
+                    您好！我是灵枢 AI 医疗助手，可以为您提供健康咨询、症状分析、用药指导等专业服务，请告诉我您的具体问题？
+                  </p>
+                  <div class="flex items-center justify-between mt-3">
+                    <span class="text-xs text-gray-500">14:30</span>
+                    <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-primary transition-colors">
+                      <i class="ri-volume-up-line text-sm"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部输入区域 -->
+        <div class="bg-white border-t border-gray-200 p-4">
+          <div class="chat-container">
+            <div class="flex items-end gap-3">
+              <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-primary transition-colors">
+                <i class="ri-brain-line"></i>
+              </button>
+
+              <div class="flex-1 relative">
+                <textarea
+                  id="chatInput"
+                  placeholder="请输入您的问题..."
+                  class="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none text-sm min-h-[44px] max-h-[96px] overflow-y-auto"
+                  rows="1"
+                ></textarea>
+                <div class="absolute right-3 flex items-center gap-2 h-full">
+                  <button class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-primary transition-colors">
+                    <i class="ri-add-line"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 语音输入按钮 -->
+              <button 
+                id="voice-input-btn" 
+                class="w-8 h-8 bg-gray-50 rounded-xl flex items-center justify-center hover:bg-gray-100 transition-colors"
+              >
+                <i class="ri-mic-line text-gray-600"></i>
+              </button>
+
+              <!-- 语音输入弹窗 -->
+              <div id="voice-dialog" class="fixed inset-0 bg-black/20 backdrop-blur-sm hidden flex items-center justify-center z-50">
+                <div class="bg-white rounded-2xl w-[360px] relative overflow-hidden">
+                  <!-- 关闭按钮 -->
+                  <button 
+                    id="voice-cancel-btn" 
+                    class="absolute right-4 top-4 w-8 h-8 rounded-lg hover:bg-gray-50 flex items-center justify-center"
+                  >
+                    <i class="ri-close-line text-gray-600"></i>
+                  </button>
+
+                  <!-- 语音提示区域 -->
+                  <div class="p-12 flex flex-col items-center">
+                    <div id="voice-wave" class="w-32 h-32 mb-6 rounded-full bg-primary/5 flex items-center justify-center relative">
+                      <div class="voice-circle inset-0 border-4 border-primary/20 animate-ping"></div>
+                      <div class="voice-circle inset-4 border-4 border-primary/40 animate-ping animation-delay-300"></div>
+                      <div class="voice-circle inset-8 border-4 border-primary/60 animate-ping animation-delay-600"></div>
+                      <i class="ri-mic-line text-primary text-3xl relative"></i>
+                    </div>
+                    <p class="text-gray-600">正在聆听...</p>
+                    <p id="voice-status" class="text-sm text-gray-500 mt-2">请说出您的问题</p>
+                  </div>
+
+                  <!-- 语音控制按钮 -->
+                  <div class="flex justify-center pb-8 gap-6">
+                    <button id="voice-cancel" class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
+                      取消
+                    </button>
+                    <button id="voice-stop" class="px-6 py-2.5 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors">
+                      完成
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 语音识别结果显示 -->
+              <div id="voice-result" class="voice-result hidden">
+                <p id="voice-result-text"></p>
+              </div>
+
+              <button id="sendButton" class="w-8 h-8 bg-primary text-white flex items-center justify-center hover:bg-blue-600 transition-colors">
+                <i class="ri-send-plane-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史记录栏 -->
+      <div class="bg-white border-r border-gray-200 flex flex-col transition-all duration-300 ease-in-out absolute right-0 top-0 bottom-0 z-20"
+           id="historyPanel" style="width: 0; opacity: 0; visibility: hidden;">
+        <!-- 历史记录顶部标题 -->
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between p-4">
+            <div class="flex items-center gap-3">
+              <span class="text-gray-900 font-medium">对话记录</span>
+            </div>
+            <!-- 历史记录栏内部箭头 -->
+            <button id="toggleHistoryBtnInner"
+                    class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors">
+              <i class="ri-arrow-right-s-line text-lg" id="toggleIconInner"></i>
+            </button>
+          </div>
+
+          <!-- 新对话按钮 -->
+          <div class="px-4 pb-4" id="newChatBtnContainer">
+            <button class="w-full bg-primary text-white py-2.5 rounded-lg hover:bg-blue-600 flex items-center justify-center gap-2 transition-colors">
+              <i class="ri-add-line"></i>
+              <span>新对话</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 对话记录列表 -->
+        <div class="flex-1 overflow-y-auto">
+          <div class="p-2 space-y-1">
+            <div class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer border-l-2 border-primary bg-blue-50">
+              <div class="flex items-start">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-medium text-gray-900 truncate">失眠症状咨询</h3>
+                    <span class="text-xs text-gray-500 ml-2">今天 14:30</span>
+                  </div>
+                  <p class="text-xs text-gray-600 line-clamp-2">最近总是失眠，寻求解决方案的咨询</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+              <div class="flex items-start">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-medium text-gray-900 truncate">血压测量结果</h3>
+                    <span class="text-xs text-gray-500 ml-2">今天 10:15</span>
+                  </div>
+                  <p class="text-xs text-gray-600 line-clamp-2">血压140/90，是否需要治疗？</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+              <div class="flex items-start">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-medium text-gray-900 truncate">感冒用药咨询</h3>
+                    <span class="text-xs text-gray-500 ml-2">昨天 16:45</span>
+                  </div>
+                  <p class="text-xs text-gray-600 line-clamp-2">风寒感冒吃什么药？需要注意什么？</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg hover:bg-gray-50 cursor-pointer">
+              <div class="flex items-start">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-medium text-gray-900 truncate">肠胃不适调理</h3>
+                    <span class="text-xs text-gray-500 ml-2">前天 09:20</span>
+                  </div>
+                  <p class="text-xs text-gray-600 line-clamp-2">长期腹胀、消化不良，如何饮食调理？</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心功能脚本 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 历史记录面板控制
+      const historyPanel = document.getElementById('historyPanel');
+      const toggleBtn = document.getElementById('toggleHistoryBtn');
+      const toggleBtnInner = document.getElementById('toggleHistoryBtnInner');
+      const toggleIcon = document.getElementById('toggleIcon');
+      const toggleIconInner = document.getElementById('toggleIconInner');
+      const mainContent = document.getElementById('mainContent');
+      let historyVisible = false;
+
+      // 切换历史记录面板显示状态
+      function toggleHistory() {
+        historyVisible = !historyVisible;
+        
+        if (historyVisible) {
+          // 显示历史记录面板
+          historyPanel.style.width = '320px';
+          historyPanel.style.opacity = '1';
+          historyPanel.style.visibility = 'visible';
+          toggleIcon.classList.remove('ri-arrow-left-s-line');
+          toggleIcon.classList.add('ri-arrow-right-s-line');
+          toggleIconInner.classList.remove('ri-arrow-right-s-line');
+          toggleIconInner.classList.add('ri-arrow-left-s-line');
+        } else {
+          // 隐藏历史记录面板
+          historyPanel.style.width = '0';
+          historyPanel.style.opacity = '0';
+          historyPanel.style.visibility = 'hidden';
+          toggleIcon.classList.remove('ri-arrow-right-s-line');
+          toggleIcon.classList.add('ri-arrow-left-s-line');
+          toggleIconInner.classList.remove('ri-arrow-left-s-line');
+          toggleIconInner.classList.add('ri-arrow-right-s-line');
+        }
+      }
+
+      toggleBtn.addEventListener('click', toggleHistory);
+      toggleBtnInner.addEventListener('click', toggleHistory);
+
+      // 对话功能
+      const chatInput = document.getElementById('chatInput');
+      const sendButton = document.getElementById('sendButton');
+      const chatContent = document.getElementById('chatContent');
+
+      // 自动调整输入框高度
+      chatInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight > 96 ? 96 : this.scrollHeight) + 'px';
+      });
+
+      // 发送消息
+      function sendMessage() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        // 添加用户消息到聊天窗口
+        const userMessageDiv = document.createElement('div');
+        userMessageDiv.className = 'flex items-start gap-4 user-message';
+        userMessageDiv.innerHTML = `
+          <div class="flex-1 max-w-lg">
+            <div class="bg-primary text-white rounded-2xl rounded-tr-md p-4 shadow-sm">
+              <p class="leading-relaxed">${message}</p>
+              <div class="flex items-center justify-end mt-3">
+                <span class="text-xs opacity-75">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+            <i class="ri-user-line text-gray-600"></i>
+          </div>
+        `;
+        chatContent.appendChild(userMessageDiv);
+
+        // 清空输入框并重置高度
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        
+        // 滚动到底部
+        chatContent.scrollTop = chatContent.scrollHeight;
+
+        // 模拟AI回复
+        setTimeout(() => {
+          const aiResponses = [
+            "感谢您的提问。根据您描述的情况，建议您注意休息，保持良好的生活习惯。如果症状持续，请及时就医。",
+            "您的问题我已经了解。这种情况可能与多种因素有关，建议您提供更多细节，以便我给出更准确的建议。",
+            "针对您的情况，我建议您咨询专业医生进行进一步检查。同时，注意饮食清淡，避免过度劳累。",
+            "您提到的症状可能需要专业的医疗诊断。请不要自行用药，最好到医院进行详细检查后再对症治疗。"
+          ];
+          
+          const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+          
+          const aiMessageDiv = document.createElement('div');
+          aiMessageDiv.className = 'flex items-start gap-4 ai-message';
+          aiMessageDiv.innerHTML = `
+            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+              <i class="ri-robot-line text-white"></i>
+            </div>
+            <div class="flex-1 max-w-lg">
+              <div class="bg-white rounded-2xl rounded-tl-md p-4 shadow-sm border border-gray-100">
+                <p class="text-gray-800 leading-relaxed">${randomResponse}</p>
+                <div class="flex items-center justify-between mt-3">
+                  <span class="text-xs text-gray-500">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                  <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-primary transition-colors">
+                    <i class="ri-volume-up-line text-sm"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          chatContent.appendChild(aiMessageDiv);
+          
+          // 滚动到底部
+          chatContent.scrollTop = chatContent.scrollHeight;
+        }, 1000);
+      }
+
+      // 点击发送按钮发送消息
+      sendButton.addEventListener('click', sendMessage);
+
+      // 按Enter键发送消息
+      chatInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // 语音输入功能（从medical页面完整移植）
+      const voiceInputBtn = document.getElementById('voice-input-btn');
+      const voiceDialog = document.getElementById('voice-dialog');
+      const voiceCancelBtn = document.getElementById('voice-cancel-btn');
+      const voiceCancel = document.getElementById('voice-cancel');
+      const voiceStop = document.getElementById('voice-stop');
+      const voiceStatus = document.getElementById('voice-status');
+      const voiceResult = document.getElementById('voice-result');
+      const voiceResultText = document.getElementById('voice-result-text');
+      
+      let recognition;
+      let isListening = false;
+
+      // 检查浏览器是否支持语音识别
+      function checkSpeechSupport() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          alert('很抱歉，您的浏览器不支持语音识别功能，请使用Chrome浏览器尝试。');
+          return null;
+        }
+        return new SpeechRecognition();
+      }
+
+      // 打开语音输入对话框
+      voiceInputBtn.addEventListener('click', function() {
+        voiceDialog.classList.remove('hidden');
+        startListening();
+      });
+
+      // 关闭语音输入对话框
+      function closeVoiceDialog() {
+        voiceDialog.classList.add('hidden');
+        stopListening();
+      }
+
+      voiceCancelBtn.addEventListener('click', closeVoiceDialog);
+      voiceCancel.addEventListener('click', closeVoiceDialog);
+
+      // 开始语音识别
+      function startListening() {
+        recognition = checkSpeechSupport();
+        if (!recognition) return;
+
+        // 配置识别参数
+        recognition.lang = 'zh-CN'; // 设置为中文
+        recognition.interimResults = true; // 实时返回结果
+        recognition.continuous = true; // 持续识别
+        
+        isListening = true;
+        voiceStatus.textContent = '请说出您的问题...';
+        
+        // 处理识别结果
+        recognition.onresult = function(event) {
+          const transcript = [];
+          for (let i = 0; i < event.results.length; i++) {
+            transcript.push(event.results[i][0].transcript);
+          }
+          const text = transcript.join('');
+          
+          // 显示识别结果
+          voiceResultText.textContent = text;
+          voiceResult.classList.remove('hidden');
+          
+          // 如果识别完成
+          if (event.results[0].isFinal) {
+            voiceStatus.textContent = '识别完成，点击"完成"确认';
+          }
+        };
+        
+        // 识别错误处理
+        recognition.onerror = function(event) {
+          console.error('语音识别错误:', event.error);
+          voiceStatus.textContent = '识别出错，请重试';
+          
+          if (event.error === 'not-allowed') {
+            voiceStatus.textContent = '需要麦克风权限，请允许访问';
+          }
+        };
+        
+        // 识别结束处理
+        recognition.onend = function() {
+          if (isListening) {
+            // 如果仍在监听状态，自动重启识别
+            recognition.start();
+          }
+        };
+        
+        // 开始识别
+        try {
+          recognition.start();
+        } catch (error) {
+          console.error('启动语音识别失败:', error);
+          voiceStatus.textContent = '启动失败，请重试';
+        }
+      }
+
+      // 停止语音识别
+      function stopListening() {
+        if (recognition && isListening) {
+          isListening = false;
+          recognition.stop();
+          recognition = null;
+        }
+      }
+
+      // 完成语音输入，将结果填入输入框
+      voiceStop.addEventListener('click', function() {
+        const text = voiceResultText.textContent.trim();
+        if (text) {
+          chatInput.value = text;
+          // 调整输入框高度
+          chatInput.style.height = 'auto';
+          chatInput.style.height = (chatInput.scrollHeight > 96 ? 96 : chatInput.scrollHeight) + 'px';
+        }
+        
+        // 关闭对话框并重置状态
+        closeVoiceDialog();
+        voiceResult.classList.add('hidden');
+        voiceResultText.textContent = '';
+      });
+    });
+  </script>
+</body>
+</html>

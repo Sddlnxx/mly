@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵枢膳养 - 健康饮食</title>
+<!-- 引入Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- 引入谷歌字体 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<!-- 引入Remix图标 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+<!-- Tailwind配置 -->
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: '#3B82F6', // 主蓝色
+        secondary: '#6B7280' // 次要灰色
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        DEFAULT: '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'full': '9999px',
+        'button': '8px' // 自定义按钮圆角
+      }
+    }
+  }
+}
+</script>
+<style>
+/* 删除RemixIcon冲突样式，确保图标正常显示 */
+
+/* 确保食谱卡片样式统一 */
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+  border-radius: 16px;
+  border: 1px solid #f3f4f6;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  padding: 1rem;
+}
+</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="flex h-screen">
+  <!-- 左侧导航栏（修改书籍图标跳转链接为 medical.html） -->
+  <div class="w-20 bg-white border-r border-gray-200 flex flex-col z-10">
+    <div class="flex flex-col items-center gap-4 py-6 flex-1">
+      <!-- Logo -->
+      <div class="w-[4.8rem] h-[4.8rem] mb-2">
+        <img src="https://static.readdy.ai/image/f101521a532d07b220895d5bc2100863/4c05adbf2b194de3e81c18dd729979ce.png" 
+             alt="灵枢膳养logo" 
+             class="w-full h-full object-contain">
+      </div>
+      <!-- 导航链接（关键修改：书籍图标跳转 medical.html） -->
+      <a href="major.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+        <i class="ri-message-3-line text-gray-600 text-xl"></i>
+      </a>
+      <a href="3D_model.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+        <i class="ri-body-scan-line text-gray-600 text-xl"></i>
+      </a>
+      <!-- 关键修改：将空链接改为 href="medical.html" -->
+      <a href="medical.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+        <i class="ri-book-2-line text-gray-600 text-xl"></i>
+      </a>
+      <!-- 当前选中导航 -->
+      <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center cursor-pointer border-l-2 border-primary">
+        <i class="ri-restaurant-2-line text-white text-xl"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧主内容区（无修改） -->
+  <div class="flex-1 overflow-y-auto">
+    <div class="p-8">
+      <!-- 页面标题 -->
+      <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">灵枢膳养 · 健康饮食</h1>
+        <p class="text-gray-600">为您提供个性化的营养饮食方案，助力健康生活</p>
+      </div>
+
+      <!-- 人群选择按钮区 -->
+      <div class="mb-8">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">专属人群饮食方案</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm text-center" data-type="diabetes">
+            糖尿病患者
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="pregnant">
+            孕妇
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="weightloss">
+            减肥人员
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="hyperlipidemia">
+            高血脂患者
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="hypertension">
+            高血压患者
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="elderly">
+            老年人
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="digestive">
+            消化系统疾病
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="recovery">
+            术后恢复
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="wellness">
+            养生人员
+          </button>
+          <button class="person-type w-full cursor-pointer px-4 py-3 bg-white rounded-full border border-gray-200 hover:border-primary hover:bg-primary hover:text-white transition-all !rounded-button whitespace-nowrap text-sm" data-type="custom">
+            个性化定制
+          </button>
+        </div>
+      </div>
+
+      <!-- 营养建议 + 推荐食谱 区域 -->
+      <div class="flex flex-col gap-6 mb-8">
+        <!-- 专属营养建议 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+              <i class="ri-heart-pulse-line text-green-600 text-xl"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-900">您的专属营养建议</h2>
+          </div>
+          <div id="nutrition-advice" class="space-y-4">
+            <!-- 内容由JS动态生成 -->
+          </div>
+        </div>
+
+        <!-- 今日推荐食谱 -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+                <i class="ri-restaurant-line text-orange-600 text-xl"></i>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">今日推荐食谱</h2>
+            </div>
+            <button id="refreshRecipes" class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-200 !rounded-button transition-colors">
+              <i class="ri-refresh-line text-gray-600"></i>
+            </button>
+          </div>
+          <!-- 食谱容器 -->
+          <div id="recipe-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 内容由JS动态生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 饮食禁忌提醒 -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
+            <i class="ri-alert-line text-red-600 text-xl"></i>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-900">饮食禁忌提醒</h2>
+        </div>
+        <div id="dietary-restrictions" class="flex flex-wrap gap-4">
+          <!-- 内容由JS动态生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 人群类型切换逻辑（无修改） -->
+<script id="person-type-handler">
+document.addEventListener('DOMContentLoaded', function() {
+  // 各人群饮食数据
+  const personTypeData = {
+    diabetes: {
+      nutrition: [
+        { title: '控制碳水化合物', desc: '建议每餐碳水化合物 30-45g，选择低血糖指数食物' },
+        { title: '优质蛋白质', desc: '每日摄入 1.0-1.2g/kg体重，鱼类、瘦肉、豆制品' },
+        { title: '膳食纤维', desc: '每日 25-35g，有助于血糖控制和消化' }
+      ],
+      recipes: [
+        { name: '早餐：无糖燕麦粥', desc: '燕麦 + 坚果 + 肉桂 | 约 280 卡路里', img: 'sugar free oatmeal with nuts and cinnamon healthy breakfast on white background' },
+        { name: '午餐：蒸鸡胸配蔬菜', desc: '鸡胸肉 + 西兰花 + 胡萝卜 | 约 420 卡路里', img: 'steamed chicken breast with vegetables healthy lunch on white background' },
+        { name: '晚餐：清汤鱼片', desc: '鲈鱼 + 冬瓜 + 豆腐 | 约 350 卡路里', img: 'clear fish soup with winter melon healthy dinner on white background' }
+      ],
+      restrictions: [
+        { type: '高糖食物', desc: '糖尿病患者应严格避免', items: ['糖果', '蛋糕', '甜饮料'], color: 'red' },
+        { type: '精制淀粉', desc: '快速升糖食物需控制', items: ['白米饭', '白面包', '方便面'], color: 'orange' }
+      ],
+      tip: '💡 建议餐后 1-2 小时监测血糖，保持血糖稳定在正常范围'
+    },
+    pregnant: {
+      nutrition: [
+        { title: '叶酸补充', desc: '每日 600-800μg，预防胎儿神经管缺陷' },
+        { title: '优质蛋白质', desc: '每日额外增加 25g，鸡蛋、鱼类、奶制品' },
+        { title: '钙质摄入', desc: '每日 1000-1300mg，保证胎儿骨骼发育' }
+      ],
+      recipes: [
+        { name: '早餐：牛奶燕麦粥', desc: '燕麦 + 牛奶 + 坚果 | 约 350 卡路里', img: 'milk oatmeal with nuts healthy pregnancy breakfast on white background' },
+        { name: '午餐：三文鱼蒸蛋', desc: '三文鱼 + 鸡蛋 + 菠菜 | 约 480 卡路里', img: 'salmon steamed egg with spinach healthy pregnancy lunch on white background' },
+        { name: '晚餐：鸡汤面条', desc: '鸡汤 + 面条 + 青菜 | 约 420 卡路里', img: 'chicken noodle soup with vegetables healthy pregnancy dinner on white background' }
+      ],
+      restrictions: [
+        { type: '生冷食物', desc: '孕期应避免食用', items: ['生鱼片', '生鸡蛋', '未熟肉类'], color: 'red' },
+        { type: '高汞鱼类', desc: '影响胎儿神经发育', items: ['鲨鱼', '金枪鱼', '旗鱼'], color: 'yellow' }
+      ],
+      tip: '💡 孕期营养要均衡，少食多餐，注意补充维生素和矿物质'
+    },
+    weightloss: {
+      nutrition: [
+        { title: '控制热量摄入', desc: '每日热量赤字 300-500 卡路里，科学减重' },
+        { title: '高蛋白饮食', desc: '每日 1.2-1.6g/kg体重，增加饱腹感' },
+        { title: '低脂高纤', desc: '选择低脂食物，增加膳食纤维摄入' }
+      ],
+      recipes: [
+        { name: '早餐：蔬菜蛋白杯', desc: '鸡蛋白 + 蔬菜 + 全麦吐司 | 约 250 卡路里', img: 'vegetable egg white cup with whole grain toast healthy weight loss breakfast on white background' },
+        { name: '午餐：鸡胸肉沙拉', desc: '鸡胸肉 + 混合蔬菜 + 柠檬汁 | 约 380 卡路里', img: 'chicken breast salad with mixed vegetables healthy weight loss lunch on white background' },
+        { name: '晚餐：蒸蔬菜拼盘', desc: '西兰花 + 胡萝卜 + 豆腐 | 约 280 卡路里', img: 'steamed vegetable platter with tofu healthy weight loss dinner on white background' }
+      ],
+      restrictions: [
+        { type: '高热量食物', desc: '减肥期间应避免', items: ['油炸食品', '甜点', '含糖饮料'], color: 'red' },
+        { type: '精制碳水', desc: '容易储存为脂肪', items: ['白米饭', '面包', '面条'], color: 'orange' }
+      ],
+      tip: '💡 减肥要循序渐进，配合适量运动，每周减重 0.5-1kg 为宜'
+    },
+    hyperlipidemia: {
+      nutrition: [
+        { title: '控制饱和脂肪', desc: '每日饱和脂肪 <7% 总热量，选择不饱和脂肪' },
+        { title: 'Omega-3 脂肪酸', desc: '每周 2-3 次深海鱼，有助降低血脂' },
+        { title: '植物固醇', desc: '坚果、植物油，有助阻止胆固醇吸收' }
+      ],
+      recipes: [
+        { name: '早餐：燕麦配核桃', desc: '燕麦 + 核桃 + 蓝莓 | 约 320 卡路里', img: 'oatmeal with walnuts and blueberries healthy cholesterol breakfast on white background' },
+        { name: '午餐：三文鱼沙拉', desc: '三文鱼 + 橄榄油 + 蔬菜 | 约 450 卡路里', img: 'salmon salad with olive oil and vegetables healthy cholesterol lunch on white background' },
+        { name: '晚餐：清蒸鱼配菠菜', desc: '鲈鱼 + 菠菜 + 蒸蛋 | 约 380 卡路里', img: 'steamed fish with spinach healthy cholesterol dinner on white background' }
+      ],
+      restrictions: [
+        { type: '高胆固醇食物', desc: '血脂异常患者应限制', items: ['蛋黄', '动物内脏', '肥肉'], color: 'red' },
+        { type: '反式脂肪', desc: '增加心血管疾病风险', items: ['人造奶油', '油炸食品', '加工食品'], color: 'yellow' }
+      ],
+      tip: '💡 坚持低脂饮食，适量运动，定期检查血脂水平'
+    },
+    hypertension: {
+      nutrition: [
+        { title: '控制钠盐摄入', desc: '每日钠盐 <6g，使用香料调味代替盐' },
+        { title: '增加钾摄入', desc: '新鲜蔬果富含钾，有助降血压' },
+        { title: 'DASH 饮食', desc: '多吃全谷物、蔬果、低脂乳制品' }
+      ],
+      recipes: [
+        { name: '早餐：无盐燕麦粥', desc: '燕麦 + 香蕉 + 坚果 | 约 300 卡路里', img: 'low sodium oatmeal with banana and nuts healthy hypertension breakfast on white background' },
+        { name: '午餐：清蒸鸡胸肉', desc: '鸡胸肉 + 蒸蛋 + 蔬菜 | 约 420 卡路里', img: 'steamed chicken breast with vegetables healthy hypertension lunch on white background' },
+        { name: '晚餐：蔬菜汤面', desc: '蔬菜 + 面条 + 清汤 | 约 350 卡路里', img: 'vegetable noodle soup healthy hypertension dinner on white background' }
+      ],
+      restrictions: [
+        { type: '高钠食物', desc: '高血压患者应严格限制', items: ['腌制品', '咸菜', '方便面'], color: 'red' },
+        { type: '加工食品', desc: '含有隐藏的钠盐', items: ['罐头食品', '火腿', '咸饼干'], color: 'orange' }
+      ],
+      tip: '💡 坚持低盐饮食，多吃新鲜蔬果，保持适当体重'
+    },
+    elderly: {
+      nutrition: [
+        { title: '易消化蛋白质', desc: '选择鱼肉、蛋类、豆制品等软质蛋白' },
+        { title: '钙质维生素 D', desc: '预防骨质疏松，奶制品、绿叶蔬菜' },
+        { title: '充足水分', desc: '老年人易脱水，每日饮水 1500-2000ml' }
+      ],
+      recipes: [
+        { name: '早餐：小米粥配蛋羹', desc: '小米粥 + 蒸蛋羹 + 咸菜 | 约 280 卡路里', img: 'millet porridge with steamed egg healthy elderly breakfast on white background' },
+        { name: '午餐：蒸蛋糕配汤', desc: '蒸蛋糕 + 鸡汤 + 软烂蔬菜 | 约 400 卡路里', img: 'steamed egg cake with chicken soup healthy elderly lunch on white background' },
+        { name: '晚餐：软烂面条', desc: '细面条 + 肉末 + 蔬菜泥 | 约 320 卡路里', img: 'soft noodles with minced meat healthy elderly dinner on white background' }
+      ],
+      restrictions: [
+        { type: '难消化食物', desc: '老年人消化功能减弱', items: ['坚硬食物', '油腻食品', '生冷食物'], color: 'red' },
+        { type: '刺激性食物', desc: '避免肠胃不适', items: ['辛辣食品', '浓茶', '咖啡'], color: 'orange' }
+      ],
+      tip: '💡 老年人饮食要软烂易消化，少食多餐，注意营养均衡'
+    },
+    digestive: {
+      nutrition: [
+        { title: '温和食物', desc: '选择温热、软烂、易消化的食物' },
+        { title: '益生菌', desc: '酸奶、发酵食品，维护肠道菌群平衡' },
+        { title: '少食多餐', desc: '减轻胃肠负担，每餐 7 分饱' }
+      ],
+      recipes: [
+        { name: '早餐：小米粥配咸菜', desc: '小米粥 + 清淡咸菜 | 约 250 卡路里', img: 'millet porridge with light pickled vegetables healthy digestive breakfast on white background' },
+        { name: '午餐：蒸蛋羹配面条', desc: '蒸蛋羹 + 软面条 + 青菜 | 约 350 卡路里', img: 'steamed egg custard with soft noodles healthy digestive lunch on white background' },
+        { name: '晚餐：蔬菜粥', desc: '大米粥 + 胡萝卜 + 菠菜 | 约 280 卡路里', img: 'vegetable rice porridge healthy digestive dinner on white background' }
+      ],
+      restrictions: [
+        { type: '刺激性食物', desc: '避免加重肠胃负担', items: ['辛辣食品', '生冷食物', '油腻食品'], color: 'red' },
+        { type: '难消化食物', desc: '减轻消化系统压力', items: ['粗纤维', '坚硬食物', '油炸食品'], color: 'orange' }
+      ],
+      tip: '💡 肠胃疾病患者要细嚼慢咽，保持规律饮食，避免暴饮暴食'
+    },
+    recovery: {
+      nutrition: [
+        { title: '高蛋白摄入', desc: '每日 1.5-2.0g/kg体重，促进伤口愈合' },
+        { title: '维生素 C', desc: '每日 200-500mg，增强免疫力和胶原合成' },
+        { title: '锌元素补充', desc: '瘦肉、坚果、种子，加速组织修复' }
+      ],
+      recipes: [
+        { name: '早餐：营养蛋羹', desc: '鸡蛋羹 + 肉末 + 蔬菜 | 约 350 卡路里', img: 'nutritious egg custard with minced meat healthy recovery breakfast on white background' },
+        { name: '午餐：鸡汤面条', desc: '鸡汤 + 面条 + 蔬菜 | 约 450 卡路里', img: 'chicken soup noodles with vegetables healthy recovery lunch on white background' },
+        { name: '晚餐：蒸蛋配瘦肉', desc: '蒸蛋 + 瘦肉泥 + 软菜 | 约 380 卡路里', img: 'steamed egg with lean meat healthy recovery dinner on white background' }
+      ],
+      restrictions: [
+        { type: '刺激性食物', desc: '影响伤口愈合', items: ['辛辣食品', '酒精', '咖啡'], color: 'red' },
+        { type: '难消化食物', desc: '术后消化功能较弱', items: ['油腻食品', '生冷食物', '坚硬食物'], color: 'orange' }
+      ],
+      tip: '💡 术后恢复期要加强营养，多吃富含蛋白质和维生素的食物'
+    },
+    wellness: {
+      nutrition: [
+        { title: '四季调养', desc: '根据季节变化调整饮食，顺应自然规律' },
+        { title: '药食同源', desc: '枸杞、红枣等药食两用食材' },
+        { title: '五脏调理', desc: '不同颜色食物滋养不同脏腑' }
+      ],
+      recipes: [
+        { name: '早餐：红枣银耳粥', desc: '红枣 + 银耳 + 莲子 | 约 300 卡路里', img: 'red dates white fungus porridge healthy wellness breakfast on white background' },
+        { name: '午餐：山药炖鸡', desc: '山药 + 鸡肉 + 枸杞 | 约 480 卡路里', img: 'chinese yam stewed chicken healthy wellness lunch on white background' },
+        { name: '晚餐：五色蔬菜汤', desc: '胡萝卜 + 菠菜 + 紫菜 | 约 320 卡路里', img: 'five color vegetable soup healthy wellness dinner on white background' }
+      ],
+      restrictions: [
+        { type: '寒凉食物', desc: '体质虚寒者应少食', items: ['冰饮', '生冷瓜果', '寒性蔬菜'], color: 'red' },
+        { type: '辛燥食物', desc: '容易上火伤阴', items: ['烧烤', '油炸', '辛辣调料'], color: 'orange' }
+      ],
+      tip: '💡 养生重在平衡，根据个人体质选择合适的食物和烹饪方法'
+    },
+    custom: {
+      nutrition: [
+        { title: '个人体质分析', desc: '根据年龄、性别、体重等制定专属方案' },
+        { title: '健康目标设定', desc: '减重、增肌、调理等不同目标' },
+        { title: '定期调整优化', desc: '根据身体变化持续优化饮食方案' }
+      ],
+      recipes: [
+        { name: '早餐：个性化早餐', desc: '根据个人喜好和需求定制 | 约 350 卡路里', img: 'personalized healthy breakfast custom nutrition on white background' },
+        { name: '午餐：专属午餐搭配', desc: '营养师推荐的个人专属搭配 | 约 450 卡路里', img: 'customized healthy lunch personal nutrition on white background' },
+        { name: '晚餐：定制晚餐方案', desc: '适合个人体质的晚餐安排 | 约 380 卡路里', img: 'tailored healthy dinner custom meal plan on white background' }
+      ],
+      restrictions: [
+        { type: '个人过敏源', desc: '避免引起过敏反应的食物', items: ['海鲜', '坚果', '牛奶'], color: 'red' },
+        { type: '不适食物', desc: '根据个人体质避免的食物', items: ['根据检测', '个人定制', '专业建议'], color: 'orange' }
+      ],
+      tip: '💡 个性化营养方案需要专业营养师指导，定期评估和调整'
+    }
+  };
+
+  // 获取DOM元素
+  const personTypeButtons = document.querySelectorAll('.person-type');
+  const nutritionAdvice = document.getElementById('nutrition-advice');
+  const recipeContainer = document.getElementById('recipe-container');
+  const dietaryRestrictions = document.getElementById('dietary-restrictions');
+  let currentPersonType = 'diabetes'; // 默认选中糖尿病患者
+
+  // 更新页面内容
+  function updateContent(personType) {
+    const data = personTypeData[personType];
+    if (!data) return;
+
+    // 1. 更新营养建议
+    nutritionAdvice.innerHTML = '';
+    data.nutrition.forEach(item => {
+      const adviceItem = document.createElement('div');
+      adviceItem.className = 'flex items-start gap-3';
+      adviceItem.innerHTML = `
+        <div class="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+        <div>
+          <p class="text-sm font-medium text-gray-900">${item.title}</p>
+          <p class="text-xs text-gray-600">${item.desc}</p>
+        </div>
+      `;
+      nutritionAdvice.appendChild(adviceItem);
+    });
+    // 添加小贴士
+    const tipDiv = document.createElement('div');
+    tipDiv.className = 'bg-blue-50 rounded-lg p-3 mt-4';
+    tipDiv.innerHTML = `<p class="text-xs text-blue-700">${data.tip}</p>`;
+    nutritionAdvice.appendChild(tipDiv);
+
+    // 2. 更新推荐食谱
+    recipeContainer.innerHTML = '';
+    data.recipes.forEach((recipe, index) => {
+      const recipeItem = document.createElement('div');
+      recipeItem.className = 'recipe-card'; // 使用统一样式类
+      const imgUrl = `https://readdy.ai/api/search-image?query=${encodeURIComponent(recipe.img)}&width=400&height=300&seq=${personType}${index}&orientation=landscape`;
+      recipeItem.innerHTML = `
+        <div class="w-full h-48 rounded-xl overflow-hidden mb-3" style="background-image: url('${imgUrl}'); background-size: cover; background-position: center;"></div>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-900 mb-1">${recipe.name}</p>
+          <p class="text-xs text-gray-600">${recipe.desc}</p>
+        </div>
+      `;
+      recipeContainer.appendChild(recipeItem);
+    });
+
+    // 3. 更新饮食禁忌
+    dietaryRestrictions.innerHTML = '';
+    data.restrictions.forEach(restriction => {
+      const restrictionItem = document.createElement('div');
+      restrictionItem.className = `flex-1 min-w-[250px] bg-${restriction.color}-50 rounded-xl p-4 border border-${restriction.color}-100`;
+      restrictionItem.innerHTML = `
+        <div class="flex items-center gap-3 mb-2">
+          <i class="ri-close-circle-line text-${restriction.color}-600"></i>
+          <h3 class="text-sm font-semibold text-${restriction.color}-800">${restriction.type}</h3>
+        </div>
+        <p class="text-xs text-${restriction.color}-700 mb-2">${restriction.desc}</p>
+        <div class="flex flex-wrap gap-1">
+          ${restriction.items.map(item => `<span class="px-2 py-1 bg-${restriction.color}-100 text-${restriction.color}-700 rounded text-xs">${item}</span>`).join('')}
+        </div>
+      `;
+      dietaryRestrictions.appendChild(restrictionItem);
+    });
+  }
+
+  // 人群按钮点击事件
+  personTypeButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      // 重置所有按钮样式
+      personTypeButtons.forEach(btn => {
+        btn.classList.remove('bg-primary', 'text-white', 'border-primary');
+        btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200');
+      });
+      // 激活当前按钮
+      this.classList.remove('bg-white', 'text-gray-700', 'border-gray-200');
+      this.classList.add('bg-primary', 'text-white', 'border-primary');
+      // 更新内容
+      currentPersonType = this.dataset.type;
+      updateContent(currentPersonType);
+    });
+  });
+
+  // 页面加载时默认加载糖尿病患者数据
+  updateContent(currentPersonType);
+});
+</script>
+
+<!-- 食谱刷新逻辑（无修改） -->
+<script id="recipe-refresh">
+document.addEventListener('DOMContentLoaded', function() {
+  const refreshButton = document.getElementById('refreshRecipes');
+  refreshButton.addEventListener('click', function() {
+    // 添加旋转动画
+    this.classList.add('animate-spin');
+    // 0.5秒后移除动画并刷新食谱
+    setTimeout(() => {
+      this.classList.remove('animate-spin');
+      // 触发当前选中人群的点击事件，重新加载食谱
+      const activeButton = document.querySelector('.person-type.bg-primary');
+      if (activeButton) {
+        activeButton.dispatchEvent(new Event('click'));
+      }
+    }, 500);
+  });
+});
+</script>
+</body>
+</html>

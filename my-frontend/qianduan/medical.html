@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>灵枢药典・智通百药</title>
+    <!-- 外部资源引入 - 按功能分类排序 -->
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#6B7280'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 自定义样式 - 按优先级排序（删除RemixIcon冲突样式） -->
+    <style>
+        /* 自定义动画 - 集中管理 */
+        @keyframes ping {
+            75%, 100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .animate-ping {
+            animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        .animation-delay-300 {
+            animation-delay: 300ms;
+        }
+
+        .animation-delay-600 {
+            animation-delay: 600ms;
+        }
+
+        /* 语音波动圈样式 - 统一类名 */
+        .voice-circle {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border-style: solid;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div class="flex h-screen">
+    <!-- major 页面中正常的左侧导航栏 -->
+<div class="w-20 bg-white border-r border-gray-200 flex flex-col z-10">
+  <div class="flex flex-col items-center gap-4 py-6 flex-1">
+    <!-- Logo -->
+    <div class="w-[4.8rem] h-[4.8rem] mb-2">
+      <img src="https://static.readdy.ai/image/f101521a532d07b220895d5bc2100863/4c05adbf2b194de3e81c18dd729979ce.png"
+           alt="logo" class="w-full h-full object-contain">
+    </div>
+
+    <!-- 导航按钮 -->
+    <a href="major.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+      <i class="ri-message-3-line text-gray-600 text-xl"></i>
+    </a>
+    <a href="3D_model.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+      <i class="ri-body-scan-line text-gray-600 text-xl"></i>
+    </a>
+    <a href="medical.html" class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center cursor-pointer">
+      <i class="ri-book-2-line text-white text-xl"></i>
+    </a>
+    <a href="health.html" class="w-12 h-12 bg-white rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-50">
+      <i class="ri-restaurant-2-line text-gray-600 text-xl"></i>
+    </a>
+  </div>
+</div>
+
+        <!-- 中间历史对话栏 - 功能不变 -->
+        <div class="flex-1 flex">
+            <div class="w-[360px] bg-white border-r border-gray-200 flex flex-col">
+                <!-- 搜索区域 -->
+                <div class="p-4 border-b border-gray-200">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">历史对话</h2>
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            placeholder="搜索历史对话" 
+                            class="w-full h-10 pl-10 pr-4 rounded-xl bg-gray-50 border-none text-sm"
+                        >
+                        <div class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+                            <i class="ri-search-line text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 历史对话列表 -->
+                <div class="flex-1 overflow-y-auto">
+                    <div id="chat-history-list" class="divide-y divide-gray-100">
+                        <!-- 历史项1：复方丹参片 -->
+                        <div class="p-4 hover:bg-gray-50 cursor-pointer chat-history-item" data-chat-id="1">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-gray-500">2025-08-25 14:30</span>
+                                <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">已完成</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-1">复方丹参片使用说明</h3>
+                            <p class="text-xs text-gray-600 line-clamp-2">复方丹参片主要用于胸痹心痛，症见胸闷、心痛...</p>
+                        </div>
+
+                        <!-- 历史项2：银杏叶片 -->
+                        <div class="p-4 hover:bg-gray-50 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-gray-500">2025-08-25 11:20</span>
+                                <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">已完成</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-1">银杏叶片的功效与作用</h3>
+                            <p class="text-xs text-gray-600 line-clamp-2">银杏叶片具有活血化瘀通络，改善微循环的作用...</p>
+                        </div>
+
+                        <!-- 历史项3：布洛芬 -->
+                        <div class="p-4 hover:bg-gray-50 cursor-pointer">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-gray-500">2025-08-24 16:45</span>
+                                <span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">已完成</span>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-1">布洛芬的使用注意事项</h3>
+                            <p class="text-xs text-gray-600 line-clamp-2">布洛芬为非甾体抗炎药，具有解热镇痛消炎作用...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧主对话区域 - 功能不变 -->
+            <div class="flex-1 flex flex-col bg-gray-50">
+                <!-- 标题栏 -->
+                <div class="p-4 bg-white border-b border-gray-200">
+                    <h1 class="text-xl font-bold text-gray-900">灵枢药典・智通百药</h1>
+                </div>
+
+                <!-- 对话内容区 -->
+                <div class="flex-1 overflow-y-auto p-4" id="chat-messages">
+                    <div class="max-w-4xl mx-auto space-y-6" id="chat-container">
+                        <!-- 初始助手欢迎消息 -->
+                        <div class="flex gap-4 pr-32">
+                            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                                <i class="ri-robot-line text-white"></i>
+                            </div>
+                            <div class="flex-1 bg-white rounded-2xl p-6 shadow-sm">
+                                <p class="text-gray-900 mb-4">您好，我是您的智能药典助手。我可以为您：</p>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <!-- 药品查询卡片 -->
+                                    <div id="medicine-search-card" class="p-4 rounded-xl border border-gray-100 hover:border-primary cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mb-3">
+                                            <i class="ri-medicine-bottle-line text-primary"></i>
+                                        </div>
+                                        <h3 class="text-sm font-medium text-gray-900 mb-1">药品信息查询</h3>
+                                        <p class="text-xs text-gray-600">查询药品的功效、用法用量、禁忌等</p>
+                                    </div>
+
+                                    <!-- 症状咨询卡片 -->
+                                    <div id="symptom-consultation-card" class="p-4 rounded-xl border border-gray-100 hover:border-primary cursor-pointer">
+                                        <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center mb-3">
+                                            <i class="ri-heart-pulse-line text-green-600"></i>
+                                        </div>
+                                        <h3 class="text-sm font-medium text-gray-900 mb-1">症状用药指导</h3>
+                                        <p class="text-xs text-gray-600">根据症状推荐合适的用药方案</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 用户初始提问 -->
+                        <div class="flex gap-4 justify-end pl-32">
+                            <div class="flex-1 bg-primary/5 rounded-2xl p-6">
+                                <p class="text-gray-900">请问复方丹参片的主要功效是什么？</p>
+                            </div>
+                            <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                <i class="ri-user-line text-gray-600"></i>
+                            </div>
+                        </div>
+
+                        <!-- 助手回复：复方丹参片详情 -->
+                        <div class="flex gap-4">
+                            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                                <i class="ri-robot-line text-white"></i>
+                            </div>
+                            <div class="flex-1 bg-white rounded-2xl p-6 shadow-sm">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-4">复方丹参片</h3>
+                                <div class="space-y-4">
+                                    <!-- 主要功效 -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900 mb-2">【主要功效】</h4>
+                                        <p class="text-sm text-gray-600">活血化瘀，理气止痛。用于胸痹心痛，症见胸闷、心痛等。</p>
+                                    </div>
+
+                                    <!-- 用法用量 -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900 mb-2">【用法用量】</h4>
+                                        <p class="text-sm text-gray-600">口服。一次4-5片，一日3次。</p>
+                                    </div>
+
+                                    <!-- 注意事项 -->
+                                    <div>
+                                        <h4 class="text-sm font-medium text-gray-900 mb-2">【注意事项】</h4>
+                                        <ul class="text-sm text-gray-600 space-y-1">
+                                            <li>1. 孕妇慎用</li>
+                                            <li>2. 出血性疾病者禁用</li>
+                                            <li>3. 月经过多者慎用</li>
+                                            <li>4. 服药期间注意观察有无出血倾向</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部输入区 - 功能不变 -->
+                <div class="p-4 bg-white border-t border-gray-200">
+                    <!-- 继续对话按钮 -->
+                    <div id="continue-chat" class="mb-4 hidden">
+                        <button 
+                            id="continue-chat-btn" 
+                            class="w-full py-2 bg-primary/10 hover:bg-primary/15 text-primary rounded-xl text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            继续对话
+                        </button>
+                    </div>
+
+                    <!-- 输入容器 -->
+                    <div class="relative flex flex-col gap-2">
+                        <!-- 药品分类弹窗 -->
+                        <div id="medicine-categories" class="hidden absolute bottom-full left-0 w-full bg-white rounded-xl shadow-lg mb-2 overflow-hidden">
+                            <div class="p-3 border-b border-gray-100">
+                                <h4 class="text-sm font-medium text-gray-900">常用药品分类</h4>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 p-3">
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">感冒用药</button>
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">心脑血管</button>
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">消化系统</button>
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">抗生素类</button>
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">止痛药物</button>
+                                <button class="text-left px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">皮肤用药</button>
+                            </div>
+                        </div>
+
+                        <!-- 药品建议弹窗 -->
+                        <div id="medicine-suggestions" class="hidden absolute bottom-full left-0 w-full bg-white rounded-xl shadow-lg mb-2">
+                            <div class="py-2">
+                                <div class="px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">阿司匹林</div>
+                                <div class="px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">阿莫西林</div>
+                                <div class="px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">布洛芬</div>
+                            </div>
+                        </div>
+
+                        <!-- 输入与功能按钮 -->
+                        <div class="flex gap-2">
+                            <!-- 文本输入框 -->
+                            <input 
+                                id="medicine-search-input" 
+                                type="text" 
+                                placeholder="请输入您的问题..." 
+                                class="flex-1 h-12 px-4 rounded-xl bg-gray-50 border-none text-sm"
+                            >
+
+                            <!-- 语音输入按钮 -->
+                            <button 
+                                id="voice-input-btn" 
+                                class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center hover:bg-gray-100"
+                            >
+                                <i class="ri-mic-line text-gray-600"></i>
+                            </button>
+
+                            <!-- 语音输入弹窗 - 初始隐藏 -->
+                            <div id="voice-dialog" class="fixed inset-0 bg-black/20 backdrop-blur-sm hidden flex items-center justify-center z-50">
+                                <div class="bg-white rounded-2xl w-[360px] relative overflow-hidden">
+                                    <!-- 关闭按钮 -->
+                                    <button 
+                                        id="voice-cancel-btn" 
+                                        class="absolute right-4 top-4 w-8 h-8 rounded-lg hover:bg-gray-50 flex items-center justify-center"
+                                    >
+                                        <i class="ri-close-line text-gray-600"></i>
+                                    </button>
+
+                                    <!-- 语音提示区域 -->
+                                    <div class="p-12 flex flex-col items-center">
+                                        <div id="voice-wave" class="w-32 h-32 mb-6 rounded-full bg-primary/5 flex items-center justify-center relative">
+                                            <div class="voice-circle inset-0 border-4 border-primary/20 animate-ping"></div>
+                                            <div class="voice-circle inset-4 border-4 border-primary/40 animate-ping animation-delay-300"></div>
+                                            <div class="voice-circle inset-8 border-4 border-primary/60 animate-ping animation-delay-600"></div>
+                                            <i class="ri-mic-line text-primary text-3xl relative"></i>
+                                        </div>
+                                        <p class="text-gray-600">正在聆听...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 发送按钮 -->
+                            <button 
+                                id="send-button" 
+                                disabled 
+                                class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <i class="ri-send-plane-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 逻辑 - 完全不变 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. 元素获取 - 集中定义，便于维护
+            const els = {
+                // 历史对话相关
+                chatHistoryItems: document.querySelectorAll('.chat-history-item'),
+                chatContainer: document.getElementById('chat-container'),
+                chatMessages: document.getElementById('chat-messages'),
+                
+                // 输入交互相关
+                medicineSearchInput: document.getElementById('medicine-search-input'),
+                sendButton: document.getElementById('send-button'),
+                voiceInputBtn: document.getElementById('voice-input-btn'),
+                voiceDialog: document.getElementById('voice-dialog'),
+                voiceCancelBtn: document.getElementById('voice-cancel-btn'),
+                
+                // 功能卡片相关
+                continueChat: document.getElementById('continue-chat'),
+                continueChatBtn: document.getElementById('continue-chat-btn'),
+                medicineCategories: document.getElementById('medicine-categories'),
+                medicineSuggestions: document.getElementById('medicine-suggestions'),
+                medicineSearchCard: document.getElementById('medicine-search-card'),
+                symptomConsultationCard: document.getElementById('symptom-consultation-card')
+            };
+
+            // 2. 语音输入功能
+            els.voiceInputBtn.addEventListener('click', function() {
+                els.voiceDialog.classList.remove('hidden');
+                
+                // 检查浏览器是否支持语音识别
+                if ('webkitSpeechRecognition' in window) {
+                    const recognition = new webkitSpeechRecognition();
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    recognition.lang = 'zh-CN';
+
+                    // 识别成功
+                    recognition.onresult = function(event) {
+                        const text = event.results[0][0].transcript;
+                        els.medicineSearchInput.value = text;
+                        els.sendButton.disabled = false;
+                        els.voiceDialog.classList.add('hidden');
+                    };
+
+                    // 识别失败
+                    recognition.onerror = function() {
+                        els.voiceDialog.classList.add('hidden');
+                    };
+
+                    recognition.start();
+                }
+            });
+
+            // 关闭语音弹窗
+            els.voiceCancelBtn.addEventListener('click', function() {
+                els.voiceDialog.classList.add('hidden');
+            });
+
+            // 3. 输入框交互逻辑
+            // 输入内容变化时：控制发送按钮状态 + 显示/隐藏建议弹窗
+            els.medicineSearchInput.addEventListener('input', function() {
+                const hasValue = !!this.value.trim();
+                els.sendButton.disabled = !hasValue;
+
+                // 显示药品建议 / 隐藏分类弹窗
+                if (hasValue) {
+                    els.medicineSuggestions.classList.remove('hidden');
+                    els.medicineCategories.classList.add('hidden');
+                } else {
+                    els.medicineSuggestions.classList.add('hidden');
+                }
+            });
+
+            // 回车键发送消息
+            els.medicineSearchInput.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (!this.value.trim() || els.sendButton.disabled) return;
+                    els.sendButton.click();
+                }
+            });
+
+            // 4. 发送消息功能
+            els.sendButton.addEventListener('click', async function() {
+                const message = els.medicineSearchInput.value.trim();
+                if (!message) return;
+
+                // 发送中状态：禁用按钮 + 加载动画
+                const originalContent = this.innerHTML;
+                this.innerHTML = '<i class="ri-loader-4-line animate-spin"></i>';
+                this.disabled = true;
+                els.medicineSearchInput.disabled = true;
+
+                // 添加用户消息到界面
+                addMessage('user', message);
+                els.medicineSearchInput.value = '';
+
+                try {
+                    // 模拟AI回复（保留原有延迟逻辑）
+                    await mockAIResponse(message);
+                } catch (error) {
+                    console.error('对话错误:', error);
+                    addMessage('assistant', '抱歉，发生了一些错误，请稍后重试。');
+                } finally {
+                    // 恢复初始状态
+                    this.innerHTML = originalContent;
+                    this.disabled = false;
+                    els.medicineSearchInput.disabled = false;
+                    els.medicineSearchInput.focus();
+                }
+            });
+
+            // 5. 历史对话切换功能
+            els.chatHistoryItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 切换选中状态
+                    els.chatHistoryItems.forEach(i => i.classList.remove('bg-gray-50'));
+                    this.classList.add('bg-gray-50');
+
+                    // 加载对应历史内容
+                    const chatId = this.getAttribute('data-chat-id');
+                    loadChatHistory(chatId);
+                });
+            });
+
+            // 6. 药品查询卡片点击事件
+            els.medicineSearchCard.addEventListener('click', function() {
+                els.medicineCategories.classList.remove('hidden');
+                els.medicineSearchInput.placeholder = '请输入药品名称，如：阿司匹林';
+                els.medicineSearchInput.focus();
+            });
+
+            // 7. 症状咨询卡片点击事件
+            els.symptomConsultationCard.addEventListener('click', function() {
+                // 添加症状选择提示消息
+                const symptomMessage = `
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                            <i class="ri-robot-line text-white"></i>
+                        </div>
+                        <div class="flex-1 bg-white rounded-2xl p-6 shadow-sm">
+                            <p class="text-gray-900 mb-4">请选择您当前的症状类型，或直接描述您的具体症状：</p>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">发热</button>
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">咳嗽</button>
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">头痛</button>
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">腹痛</button>
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">关节痛</button>
+                                <button class="px-4 py-2 text-sm bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-700">皮肤问题</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // 插入到对话容器
+                const newMessageEl = document.createElement('div');
+                newMessageEl.className = 'flex gap-4';
+                newMessageEl.innerHTML = symptomMessage;
+                els.chatContainer.appendChild(newMessageEl);
+                
+                // 滚动到底部
+                els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+
+                // 更新输入框提示
+                els.medicineSearchInput.placeholder = '请描述您的症状，如：发烧咳嗽三天...';
+                els.medicineSearchInput.focus();
+            });
+
+            // 8. 继续对话按钮事件
+            els.continueChatBtn.addEventListener('click', function() {
+                els.medicineSearchInput.value = '';
+                els.medicineSearchInput.placeholder = '您可以继续询问关于复方丹参片的问题...';
+                els.medicineSearchInput.focus();
+                this.disabled = true;
+                els.medicineCategories.classList.add('hidden');
+                els.medicineSuggestions.classList.add('hidden');
+            });
+
+            // 9. 点击外部关闭弹窗
+            document.addEventListener('click', function(e) {
+                const isClickOutside = !els.medicineSearchInput.contains(e.target) &&
+                                      !els.medicineCategories.contains(e.target) &&
+                                      !els.medicineSearchCard.contains(e.target);
+
+                if (isClickOutside) {
+                    els.medicineCategories.classList.add('hidden');
+                    els.medicineSuggestions.classList.add('hidden');
+                }
+            });
+
+            // ------------------------------
+            // 工具函数 - 抽取复用逻辑
+            // ------------------------------
+            /**
+             * 添加对话消息到界面
+             * @param {string} type - 消息类型：user(用户) / assistant(助手)
+             * @param {string} content - 消息内容
+             */
+            function addMessage(type, content) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `flex gap-4 ${type === 'user' ? 'justify-end pl-32' : 'pr-32'}`;
+
+                // 拼接消息HTML结构
+                if (type === 'user') {
+                    messageEl.innerHTML = `
+                        <div class="flex-1 bg-primary/5 rounded-2xl p-6">
+                            <p class="text-gray-900">${content}</p>
+                        </div>
+                        <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
+                            <i class="ri-user-line text-gray-600"></i>
+                        </div>
+                    `;
+                } else {
+                    messageEl.innerHTML = `
+                        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+                            <i class="ri-robot-line text-white"></i>
+                        </div>
+                        <div class="flex-1 bg-white rounded-2xl p-6 shadow-sm">
+                            ${content}
+                        </div>
+                    `;
+                }
+
+                // 插入到容器并滚动到底部
+                els.chatContainer.appendChild(messageEl);
+                els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+            }
+
+            /**
+             * 模拟AI回复
+             * @param {string} userMessage - 用户输入的问题
+             * @returns {Promise} - 模拟异步回复的Promise
+             */
+            function mockAIResponse(userMessage) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const responseContent = `
+                            <div class="space-y-4">
+                                <p class="text-sm text-gray-600">这是关于"${userMessage}"的AI回复内容...</p>
+                                <p class="text-sm text-gray-600">根据您的问题，我为您提供以下建议：</p>
+                                <ul class="text-sm text-gray-600 space-y-1">
+                                    <li>1. 建议详情点1</li>
+                                    <li>2. 建议详情点2</li>
+                                    <li>3. 建议详情点3</li>
+                                </ul>
+                            </div>
+                        `;
+                        addMessage('assistant', responseContent);
+                        resolve();
+                    }, 1000);
+                });
+            }
+
+            /**
+             * 加载历史对话内容
+             * @param {string} chatId - 对话ID（当前仅用1演示）
+             */
+            function loadChatHistory(chatId) {
+                // 清空当前对话容器
+                els.chatContainer.innerHTML = '';
+
+                // 模拟历史对话数据（与原代码一致）
+                const historyData = [
+                    {
+                        type: 'user',
+                        content: '请问复方丹参片的主要功效是什么？'
+                    },
+                    {
+                        type: 'assistant',
+                        content: `
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">复方丹参片</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900 mb-2">【主要功效】</h4>
+                                    <p class="text-sm text-gray-600">活血化瘀，理气止痛。用于胸痹心痛，症见胸闷、心痛等。</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900 mb-2">【用法用量】</h4>
+                                    <p class="text-sm text-gray-600">口服。一次4-5片，一日3次。</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900 mb-2">【注意事项】</h4>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>1. 孕妇慎用</li>
+                                        <li>2. 出血性疾病者禁用</li>
+                                        <li>3. 月经过多者慎用</li>
+                                        <li>4. 服药期间注意观察有无出血倾向</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `
+                    }
+                ];
+
+                // 渲染历史对话
+                historyData.forEach(msg => addMessage(msg.type, msg.content));
+                
+                // 显示继续对话按钮
+                els.continueChat.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
